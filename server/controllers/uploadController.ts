@@ -21,7 +21,7 @@ export function applyCloudinaryTransform(
 
 export const uploadToCloudinary = async (
     fileBuffer: Buffer,
-    folder: string = "mama-linda",
+    folder: string = "Mama-Linda-Store",
     options: {mimetype?: string; filename?: string} = {},
 ) : Promise<string> => {
     return new Promise((resolve, reject)=>{
@@ -44,7 +44,7 @@ export const uploadSingle = async (req: Request, res: Response): Promise<void> =
             res.status(400).json({success: false, message: "No image file provided"})
             return;
         }
-        const url = await uploadToCloudinary(req.file.buffer, "mama-linda", {
+        const url = await uploadToCloudinary(req.file.buffer, "Mama-Linda-Store", {
             mimetype: req.file.mimetype,
             filename: req.file.originalname,
         }).catch(()=> `data: ${req.file!.mimetype};base64, ${req.file!.buffer.toString("base64")}`)
@@ -65,7 +65,7 @@ export const uploadMultiple = async (req: Request, res: Response): Promise<void>
             return;
         }
         const urls = await Promise.all(
-            files.map((file)=> uploadToCloudinary(file.buffer, "mama-linda", {
+            files.map((file)=> uploadToCloudinary(file.buffer, "Mama-Linda-Store", {
                 mimetype: file.mimetype,
                 filename: file.originalname,
         }).catch(()=> `data: ${file!.mimetype};base64, ${file!.buffer.toString("base64")}`))
@@ -92,7 +92,7 @@ export const aiTransform = async (req: Request, res: Response): Promise<void> =>
         //ensure image is on cloudinary
         if(!cloudName || !imageUrl.includes(`res.cloudinary.com/${cloudName}/`)){
             const uploadResult = await cloudinary.uploader.upload(imageUrl, {
-                folder: "mama-linda/products",
+                folder: "Mama-Linda-Store/products",
                 resource_type: "image",
             });
             baseCloudinaryUrl = uploadResult.secure_url;
@@ -107,7 +107,7 @@ export const aiTransform = async (req: Request, res: Response): Promise<void> =>
     }
 }
 
-const ensureCloudinaryUrl = async (url: string, folder = "mama-linda/tryon") : Promise<string> =>{
+const ensureCloudinaryUrl = async (url: string, folder = "Mama-Linda-Store/tryon") : Promise<string> =>{
     const cloudName = cloudinary.config().cloud_name;
     if(cloudName && url.includes(`res.cloudinary.com/${cloudName}/`)){
         return url;
@@ -182,8 +182,8 @@ export const aiOnModel = async (req: Request, res: Response): Promise<void> => {
         }
         const defaultModel = "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
         const [modelUrl, productUrl] = await Promise.all([
-            ensureCloudinaryUrl(modelImageUrl || defaultModel, "mama-linda/models"),
-            ensureCloudinaryUrl(productImageUrl, "mama-linda/products")
+            ensureCloudinaryUrl(modelImageUrl || defaultModel, "Mama-Linda-Store/models"),
+            ensureCloudinaryUrl(productImageUrl, "Mama-Linda-Store/products")
         ]);
         const prompt = customPrompt?.trim()
         ? customPrompt.includes("[1]") && customPrompt.includes("[2")
